@@ -1,0 +1,11 @@
+[Unit]
+Description=Klikuj – automatický update z GitHubu
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=__USER__
+WorkingDirectory=__APP_DIR__
+ExecStart=__APP_DIR__/scripts/auto-update.sh
+TimeoutStartSec=30min

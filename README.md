@@ -52,6 +52,25 @@ Runs on `http://localhost:8080`. Demo users: `tomas` (admin), `petr`, `jana`, `m
 `eva`, `lukas` — password `demo`. **Never run `seed_demo` in production** — it wipes
 entries and resets every password to `demo`.
 
+## Automatic updates
+
+Once a day (around 04:00) the server checks `main` on GitHub. If there is a newer commit it
+backs up the DB and keys to `backups/` (last 14 kept) → `git reset --hard origin/main` →
+`docker compose up -d --build` → waits for the container to become `healthy`. If the new
+version doesn't come up, it rolls back to the previous code and image.
+
+```bash
+git clone https://github.com/kouzik/klikuj.git ~/klikuj   # the deployment must be a git clone
+sudo ~/klikuj/deploy/install-auto-update.sh               # once – installs the systemd timer
+systemctl list-timers klikuj-update.timer                 # next scheduled run
+journalctl -u klikuj-update -n 50                         # log of recent updates
+sudo systemctl start klikuj-update                        # run now (deploys only if newer)
+~/klikuj/scripts/auto-update.sh --force                   # redeploy even without a new commit
+```
+
+Don't edit tracked files on the server — the update aborts if it finds local changes.
+Note: anything that lands on `main` is deployed to the server automatically within 24 h.
+
 ## Environment variables
 
 | Variable | Default | Description |

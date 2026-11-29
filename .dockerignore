@@ -1,8 +1,11 @@
-.git
-data
-scripts
-*.md
 __pycache__
-*.pyc
-.venv
+.auto-update.lock
 .env
+.git
+.venv
+*.md
+*.pyc
+backups
+data
+deploy
+scripts
