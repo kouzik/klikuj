@@ -12,10 +12,14 @@ HEALTH_TIMEOUT=180
 
 cd "$APP_DIR"
 exec 9>"$APP_DIR/.auto-update.lock"
-flock -n 9 || { echo "Update už běží, končím."; exit 0; }
+if command -v flock >/dev/null; then
+  flock -n 9 || { echo "Update už běží, končím."; exit 0; }
+else
+  echo "Varování: flock není k dispozici, souběžné spuštění se nehlídá."
+fi
 
 DOCKER=(docker)
-[ "$(id -u)" -eq 0 ] || DOCKER=(sudo -n docker)
+docker info >/dev/null 2>&1 || DOCKER=(sudo -n docker)  # bez práv k socketu přes sudo
 compose() { "${DOCKER[@]}" compose "$@"; }
 log() { echo "[$(date '+%F %T')] $*"; }
 
@@ -39,9 +43,9 @@ git --no-pager log --oneline "$LOCAL..$REMOTE" | sed 's/^/  /' || true
 # --- záloha databáze a klíčů ---
 STAMP="$(date +%F_%H%M%S)"
 BACKUP_DIR="$APP_DIR/backups/$STAMP"
-mkdir -p "$BACKUP_DIR"
-chmod 700 "$APP_DIR/backups"
 if [ "$("${DOCKER[@]}" inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" = "true" ]; then
+  mkdir -p "$BACKUP_DIR"
+  chmod 700 "$APP_DIR/backups"
   compose exec -T "$CONTAINER" python -c \
     "import sqlite3; s=sqlite3.connect('/data/klikuj.db'); d=sqlite3.connect('/data/backup.db'); s.backup(d); d.close()"
   # přes cat → soubory patří uživateli, ne rootovi (docker běží přes sudo)
@@ -55,7 +59,7 @@ if [ "$("${DOCKER[@]}" inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)
 else
   log "Kontejner neběží – záloha přeskočena."
 fi
-ls -1d "$APP_DIR"/backups/*/ 2>/dev/null | sort | head -n -"$KEEP_BACKUPS" | xargs -r rm -rf
+ls -1d "$APP_DIR"/backups/*/ 2>/dev/null | sort -r | tail -n +"$((KEEP_BACKUPS + 1))" | while read -r d; do rm -rf "$d"; done
 
 # --- nasazení ---
 "${DOCKER[@]}" image inspect klikuj:latest >/dev/null 2>&1 && "${DOCKER[@]}" tag klikuj:latest klikuj:prev
