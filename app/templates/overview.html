@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}Přehled · Klikuj{% endblock %}
+{% block content %}
+{% if grid.next is none %}<div data-live="overview" data-day="{{ ctx.today.isoformat() }}" hidden></div>{% endif %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ ctx.name }}</p>
+    <h1>Přehled</h1>
+  </div>
+</header>
+
+<div class="week-nav">
+  {% if grid.prev is not none %}<a href="?tyden={{ grid.prev }}" class="icon-btn" aria-label="Předchozí týden">‹</a>{% else %}<span class="icon-btn disabled">‹</span>{% endif %}
+  <div class="week-title"><strong>{{ grid.label }}</strong><span class="muted small">{{ grid.range }}</span></div>
+  {% if grid.next is not none %}<a href="?tyden={{ grid.next }}" class="icon-btn" aria-label="Další týden">›</a>{% else %}<span class="icon-btn disabled">›</span>{% endif %}
+</div>
+
+<div class="card week">
+  <div class="week-row week-head" aria-hidden="true">
+    <span class="week-name"></span>
+    {% for d in grid.days %}
+    <span class="week-day {% if d.today %}today{% endif %}"><small>{{ d.short }}</small>{{ d.num }}</span>
+    {% endfor %}
+  </div>
+  {% for r in grid.rows %}
+  <a href="/u/{{ r.username }}" class="week-row {% if r.me %}is-me{% endif %}" aria-label="{{ r.name }}: {{ r.cells|selectattr('state', 'equalto', 'done')|list|length }} splněných dní z {{ grid.days|length }}">
+    <span class="week-name" style="--c: {{ r.color }}"><span>{{ r.name }}</span></span>
+    {% for c in r.cells %}
+    <span class="cell {{ c.state }}" style="--p: {{ c.pct }}; --c: {{ r.color }}" title="{{ c.title }}" aria-hidden="true">
+      {% if c.state == 'done' %}✓{% elif c.state == 'part' %}<b>{{ c.v }}</b>{% endif %}
+    </span>
+    {% endfor %}
+  </a>
+  {% endfor %}
+</div>
+
+<div class="legend muted small">
+  <span><i class="cell done">✓</i> splněno</span>
+  <span><i class="cell part" style="--p: 50; --c: #c9c1f0"></i> rozpracováno</span>
+  <span><i class="cell none"></i> nic</span>
+</div>
+
+{% if grid.possible %}
+<div class="card summary">
+  <div class="summary-num">{{ grid.done }} <span class="muted">z {{ grid.possible }}</span></div>
+  <p class="muted">splněných dní za {{ 'tento' if grid.next is none else 'ten' }} týden dohromady</p>
+  <div class="bar"><span style="width: {{ (grid.done * 100 / grid.possible) | round | int }}%; --c: var(--sage)"></span></div>
+</div>
+{% endif %}
+{% endblock %}

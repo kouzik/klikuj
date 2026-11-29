@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Administrace · Klikuj{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow"><a href="/nastaveni">‹ Nastavení</a></p>
+    <h1>Administrace</h1>
+  </div>
+</header>
+
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+{% if credentials %}
+<div class="alert ok creds">
+  <p>Účet <strong>{{ credentials.username }}</strong> {{ credentials.action }}. Přihlašovací údaje k předání:</p>
+  <code>jméno: {{ credentials.username }}<br>heslo: {{ credentials.password }}</code>
+  <p class="small">Heslo se zobrazuje jen teď.</p>
+</div>
+{% endif %}
+
+<section>
+  <h2 class="section-title">Výzva</h2>
+  <form method="post" action="/admin/vyzva" class="card stack">
+    <label>Název <input name="name" value="{{ ctx.name }}" maxlength="60"></label>
+    <div class="two">
+      <label>Začátek <input type="date" name="start" value="{{ ctx.start.isoformat() }}" required></label>
+      <label>Denní cíl <input type="number" name="goal" value="{{ ctx.goal }}" min="1" max="{{ max_goal }}" required></label>
+    </div>
+    <p class="muted small">Změna cíle platí od dneška, už uplynulé dny se nepřepočítávají.</p>
+    <button class="btn primary">Uložit</button>
+  </form>
+</section>
+
+<section>
+  <h2 class="section-title">Přidat člena</h2>
+  <form method="post" action="/admin/uzivatele" class="card stack">
+    <div class="two">
+      <label>Přihlašovací jméno <input name="username" required pattern="[a-z0-9_.\-]{2,32}" autocapitalize="none" placeholder="petr"></label>
+      <label>Zobrazované jméno <input name="display_name" maxlength="40" placeholder="Petr"></label>
+    </div>
+    <label>Heslo <input name="password" minlength="8" autocomplete="off" placeholder="prázdné = vygeneruje se"></label>
+    <button class="btn primary">Vytvořit</button>
+  </form>
+</section>
+
+<section>
+  <h2 class="section-title">Členové</h2>
+  <ul class="card admin-users">
+    {% for u in users %}
+    <li class="{% if not u.active %}inactive{% endif %}">
+      <div class="admin-user-head">
+        <form method="post" action="/admin/uzivatele/{{ u.id }}/jmeno" class="rename">
+          <input name="display_name" value="{{ u.display_name }}" maxlength="40" aria-label="Zobrazované jméno">
+          <button class="btn small">Uložit</button>
+        </form>
+        <span class="muted small">@{{ u.username }}{% if u.is_admin %} · admin{% endif %} · 🔔 {{ u.subs }}{% if not u.active %} · neaktivní{% endif %}</span>
+      </div>
+      <div class="row-btns">
+        <form method="post" action="/admin/uzivatele/{{ u.id }}/reset" data-confirm="Vygenerovat nové heslo pro {{ u.display_name }}?">
+          <button class="btn small">Nové heslo</button>
+        </form>
+        {% if u.id != user.id %}
+        <form method="post" action="/admin/uzivatele/{{ u.id }}/aktivni" data-confirm="{{ 'Deaktivovat' if u.active else 'Aktivovat' }} {{ u.display_name }}?">
+          <button class="btn small {% if u.active %}ghost{% endif %}">{{ 'Deaktivovat' if u.active else 'Aktivovat' }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

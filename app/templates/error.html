@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Chyba · Klikuj{% endblock %}
+{% block content %}
+<div class="login">
+  <p class="error-code">{{ status }}</p>
+  <h1>{{ message }}</h1>
+  <p><a href="/" class="btn primary">Zpět na úvod</a></p>
+</div>
+{% endblock %}

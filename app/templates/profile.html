@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}{{ target.display_name }} · Klikuj{% endblock %}
+{% block content %}
+<header class="page-head profile-head">
+  {{ avatar(target.display_name, color, 'lg') }}
+  <div>
+    <h1>{{ target.display_name }}</h1>
+    <p class="muted">@{{ target.username }}{% if not target.active %} · neaktivní{% endif %}</p>
+  </div>
+</header>
+
+<div class="tiles">
+  <div class="tile"><strong>{{ st.today }}</strong><span>dnes</span></div>
+  <div class="tile"><strong>{{ st.done_days }}<small class="muted"> / {{ st.counted }}</small></strong><span>splněných dní</span></div>
+  <div class="tile"><strong>{{ st.total }}</strong><span>kliků celkem</span></div>
+</div>
+
+<section>
+  <h2 class="section-title">Kalendář</h2>
+  <div class="card heat-card">
+    <div class="heat" role="img" aria-label="Kalendář: {{ st.done_days }} splněných dní z {{ st.counted }}">
+      <div class="heat-days"><span>po</span><span></span><span>st</span><span></span><span>pá</span><span></span><span>ne</span></div>
+      <div class="heat-grid">
+        {% for col in heat.cols %}
+        <div class="heat-col">
+          {% for c in col %}<span class="hc {{ c.state }}{% if c.today %} today{% endif %}" title="{{ c.title }}"></span>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="heat-legend muted small">
+      <span><i class="hc done"></i> splněno</span>
+      <span><i class="hc part"></i> rozpracováno</span>
+      <span><i class="hc none"></i> nic</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">Posledních 30 dní</h2>
+  <div class="card chart-card">
+    <svg viewBox="0 0 {{ chart.W }} {{ chart.H }}" class="chart" preserveAspectRatio="none" role="img" aria-label="Graf denních kliků">
+      {% for b in chart.bars %}
+      <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2" class="{% if b.done %}done{% endif %}"><title>{{ b.title }}</title></rect>
+      {% endfor %}
+      <line x1="0" x2="{{ chart.W }}" y1="{{ chart.goal_y }}" y2="{{ chart.goal_y }}" class="goal-line"/>
+    </svg>
+    <div class="chart-axis muted small"><span>{{ chart.first }}</span><span>cíl {{ ctx.goal }}</span><span>dnes</span></div>
+  </div>
+</section>
+
+{% endblock %}

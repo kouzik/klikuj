@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Nastavení · Klikuj{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ user.display_name }}</p>
+    <h1>Nastavení</h1>
+  </div>
+</header>
+
+<section>
+  <h2 class="section-title">Notifikace na tomto zařízení</h2>
+  <div class="card stack" id="push-card">
+    <p id="push-status" class="muted">Zjišťuji stav…</p>
+    <div id="ios-hint" class="alert info" hidden>
+      <strong>iPhone:</strong> notifikace fungují jen z aplikace na ploše.
+      V Safari klepni na <b>Sdílet</b> (čtvereček se šipkou nahoru, případně nejdřív <b>…</b>)
+      → <b>Přidat na plochu</b>. Pak otevři Klikuj z plochy a tady notifikace zapni. (iOS 16.4+)
+    </div>
+    <div class="row-btns">
+      <button type="button" class="btn primary" id="push-enable" hidden>🔔 Zapnout notifikace</button>
+      <button type="button" class="btn" id="push-test" hidden>Poslat test</button>
+      <button type="button" class="btn ghost" id="push-disable" hidden>Vypnout na tomto zařízení</button>
+    </div>
+    <p class="muted small">Aktivních zařízení: {{ sub_count }}</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">Večerní připomínka</h2>
+  <form method="post" action="/nastaveni/pripominka" class="card stack">
+    <label class="switch-row">
+      <span>Připomenout, když nemám splněno</span>
+      <input type="checkbox" name="reminder_enabled" class="switch" {% if user.reminder_enabled %}checked{% endif %}>
+    </label>
+    <label class="switch-row">
+      <span>V kolik</span>
+      <input type="time" name="reminder_time" value="{{ user.reminder_time }}" step="300" required>
+    </label>
+    <label class="switch-row">
+      <span>Poslední šance ve {{ late_time }}</span>
+      <input type="checkbox" name="reminder_late_enabled" class="switch" {% if user.reminder_late_enabled %}checked{% endif %}>
+    </label>
+    <button class="btn primary">Uložit</button>
+  </form>
+</section>
+
+<section>
+  <h2 class="section-title">Změna hesla</h2>
+  <form method="post" action="/nastaveni/heslo" class="card stack">
+    <label>Současné heslo <input type="password" name="current" autocomplete="current-password" required></label>
+    <label>Nové heslo <input type="password" name="new" autocomplete="new-password" minlength="8" required></label>
+    <label>Nové heslo znovu <input type="password" name="new2" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn">Změnit heslo</button>
+  </form>
+</section>
+
+{% if user.is_admin %}
+<a href="/admin" class="card link-card">⚙️ Administrace <span class="chev">›</span></a>
+{% endif %}
+
+<form method="post" action="/logout" class="center" data-logout>
+  <button class="btn ghost">Odhlásit se</button>
+</form>
+{% endblock %}

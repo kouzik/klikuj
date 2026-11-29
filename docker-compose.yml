@@ -1,0 +1,36 @@
+# Produkce: aplikace NEMÁ publikovaný port – dostupná je jen pro cloudflared ve stejné Docker síti.
+# V cloudflared tunelu nastav service: http://klikuj:8080
+services:
+  klikuj:
+    build: .
+    image: klikuj:latest
+    container_name: klikuj
+    restart: unless-stopped
+    environment:
+      VAPID_SUBJECT: ${VAPID_SUBJECT:?Nastav VAPID_SUBJECT v .env (např. https://klikuj.tvoje-domena.cz)}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    volumes:
+      - klikuj-data:/data
+    networks:
+      - tunnel
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  klikuj-data:
+
+networks:
+  tunnel:
+    external: true
+    # název Docker sítě, ve které běží cloudflared (zjistíš: docker inspect <cloudflared> -f '{{json .NetworkSettings.Networks}}')
+    name: ${TUNNEL_NETWORK:-cloudflared}

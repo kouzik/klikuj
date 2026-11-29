@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block content %}
+<div data-live="today" data-day="{{ ctx.today.isoformat() }}" data-goal="{{ ctx.goal }}" hidden></div>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ ctx.name }}</p>
+    <h1>{{ heading }}</h1>
+  </div>
+  <div class="head-badge" title="Kolik lidí má dnes splněno"><span data-done-count>{{ done_count }}</span> z {{ members|length }} splněno</div>
+</header>
+
+<section>
+  <h2 class="section-title">Parta dnes</h2>
+  <ul class="card members">
+    {% for m in members %}
+    <li class="member {% if m.done_today %}is-done{% endif %} {% if m.id == user.id %}is-me{% endif %}" data-uid="{{ m.id }}" data-today="{{ m.today }}">
+      <a href="/u/{{ m.username }}" class="member-link">
+        {{ avatar(m.name, m.color) }}
+        <div class="member-main">
+          <div class="member-top">
+            <span class="member-name">{{ m.name }}</span>
+            <span class="pill done">✓ <span data-count>{{ m.today }}</span></span>
+            <span class="member-count"><strong data-count>{{ m.today }}</strong> / {{ ctx.goal }}</span>
+          </div>
+          <div class="bar"><span data-bar style="width: {{ m.pct }}%; --c: {{ m.color }}"></span></div>
+        </div>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="mine">
+{% if not ctx.started %}
+<div class="card notice">Výzva začíná <strong>{{ fmt_date(ctx.start) }}</strong>. Do té doby se nedá zapisovat.</div>
+{% elif me %}
+<h2 class="section-title">Tvoje kliky</h2>
+<section class="card me {% if me.done_today %}is-done{% endif %}">
+  <div class="ring" style="--p: {{ me.pct }}">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="ring-bg" cx="60" cy="60" r="52"/>
+      <circle class="ring-fg" cx="60" cy="60" r="52" pathLength="100"/>
+    </svg>
+    <div class="ring-label">
+      <strong>{{ me.today }}</strong>
+      <span>z {{ ctx.goal }}</span>
+    </div>
+  </div>
+  <div class="me-text">
+    {% if me.done_today %}
+      <p class="me-status">Splněno</p>
+      <p class="muted">{% if me.today > ctx.goal %}O {{ me.today - ctx.goal }} víc, než bylo potřeba.{% else %}Dnešní cíl máš za sebou.{% endif %}</p>
+    {% else %}
+      <p class="me-status">Ještě {{ me.remaining }}</p>
+      <p class="muted">Denní cíl je {{ ctx.goal }} {{ ctx.goal|kliky }}.</p>
+    {% endif %}
+  </div>
+</section>
+
+<form method="post" action="/entries" class="card add-form" autocomplete="off">
+  <div class="day-chips" role="radiogroup" aria-label="Den zápisu">
+    {% for o in day_options %}
+    <label class="chip">
+      <input type="radio" name="day" value="{{ o.iso }}" {% if o.iso == selected %}checked{% endif %}>
+      <span>{{ o.label }}{% if not loop.first %} · {{ o.total }}{% endif %}</span>
+    </label>
+    {% endfor %}
+  </div>
+  <div class="add-grid">
+    <div class="custom-row">
+      <input type="number" name="custom" inputmode="numeric" min="1" max="1000" placeholder="Vlastní počet" aria-label="Vlastní počet">
+      <button class="btn primary" name="add" value="custom">Přidat</button>
+    </div>
+    <div class="quick-row">
+      {% for n in [5, 10, 20, 25] %}
+      <button class="btn quick" name="add" value="{{ n }}" formnovalidate>+{{ n }}</button>
+      {% endfor %}
+      <button class="btn quick goal" name="add" value="{{ ctx.goal }}" formnovalidate>+{{ ctx.goal }}</button>
+    </div>
+  </div>
+  {% if my_entries %}
+  <div class="my-entries">
+    <span class="muted small">Zapsáno {{ selected_label }}:</span>
+    {% for e in my_entries %}
+    <button class="entry-chip" formaction="/entries/{{ e.id }}/delete" formnovalidate name="next" value="{{ next_url }}"
+            data-confirm="Smazat zápis +{{ e.count }}?" title="Smazat" aria-label="Smazat zápis +{{ e.count }}">+{{ e.count }}<span aria-hidden="true">×</span></button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</form>
+{% endif %}
+
+</section>
+
+<div class="card push-banner" data-push-banner hidden>
+  <a href="/nastaveni" class="push-banner-link"><span aria-hidden="true">🔔</span><span>Zapni si večerní připomínku.</span><span class="chev" aria-hidden="true">›</span></a>
+  <button type="button" class="icon-btn" data-push-dismiss aria-label="Skrýt">×</button>
+</div>
+
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Přihlášení · Klikuj{% endblock %}
+{% block content %}
+<div class="login">
+  <img src="/static/icons/icon.svg" alt="" class="login-logo" width="72" height="72">
+  <h1>Klikuj</h1>
+  <p class="muted">Kliková výzva s kamarády</p>
+  <form method="post" action="/login" class="card stack">
+    {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+    <label>Jméno
+      <input name="username" value="{{ username or '' }}" autocomplete="username" autocapitalize="none" autocorrect="off" required autofocus>
+    </label>
+    <label>Heslo
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn primary big">Přihlásit</button>
+  </form>
+</div>
+{% endblock %}

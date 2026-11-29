@@ -1,0 +1,3 @@
+{% macro avatar(name, color, size='') -%}
+<span class="avatar {{ size }}" style="--c: {{ color }}" aria-hidden="true">{{ name[:1] | upper }}</span>
+{%- endmacro %}

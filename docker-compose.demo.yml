@@ -1,0 +1,8 @@
+# Lokální demo: docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
+# Port jen na localhostu, cookies bez Secure (běží po http).
+services:
+  klikuj:
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      COOKIE_SECURE: "false"
