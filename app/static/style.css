@@ -370,10 +370,6 @@ a.week-row:hover { background: var(--bg); }
 .legend .cell.part::before { inset: 3px; }
 .legend .cell.none::after { width: 3px; height: 3px; }
 
-.summary { margin-top: 20px; display: flex; flex-direction: column; gap: 4px; }
-.summary-num { font-size: 1.6rem; font-weight: 650; letter-spacing: -0.02em; }
-.summary-num .muted { font-size: 1rem; font-weight: 500; }
-.summary .bar { margin-top: 10px; height: 8px; }
 
 /* ---------- profile ---------- */
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

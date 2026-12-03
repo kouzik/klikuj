@@ -117,17 +117,12 @@ def week_grid(conn, ctx: Ctx, offset: int, me_id: int) -> dict:
     totals = daily_totals(conn, ctx)
     users = sorted(active_users(conn), key=lambda u: (u["id"] != me_id, u["display_name"].lower()))
     rows = []
-    possible = done = 0
     for u in users:
         cells = []
         ut = totals.get(u["id"], {})
         for d in days:
             v = ut.get(d, 0)
             st = _state(d, v, ctx)
-            if st != "out" and not (d == ctx.today and st != "done"):
-                possible += 1
-            if st == "done":
-                done += 1
             cells.append({"v": v, "state": st, "pct": pct(v, ctx.goal_on(d)), "title": f"{timeutil.fmt_date(d)}: {v}"})
         rows.append({"username": u["username"], "name": u["display_name"], "color": color_for(u["id"]), "cells": cells, "me": u["id"] == me_id})
     return {
@@ -139,8 +134,6 @@ def week_grid(conn, ctx: Ctx, offset: int, me_id: int) -> dict:
         "range": f"{timeutil.fmt_date(days[0])} – {timeutil.fmt_date(days[-1])}",
         "prev": offset - 1 if monday > first_monday else None,
         "next": offset + 1 if offset < 0 else None,
-        "done": done,
-        "possible": possible,
     }
 
 

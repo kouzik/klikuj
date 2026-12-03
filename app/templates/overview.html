@@ -41,11 +41,4 @@
   <span><i class="cell none"></i> nic</span>
 </div>
 
-{% if grid.possible %}
-<div class="card summary">
-  <div class="summary-num">{{ grid.done }} <span class="muted">z {{ grid.possible }}</span></div>
-  <p class="muted">splněných dní za {{ 'tento' if grid.next is none else 'ten' }} týden dohromady</p>
-  <div class="bar"><span style="width: {{ (grid.done * 100 / grid.possible) | round | int }}%; --c: var(--sage)"></span></div>
-</div>
-{% endif %}
 {% endblock %}
