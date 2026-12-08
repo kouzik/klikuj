@@ -46,6 +46,22 @@
 </section>
 
 <section>
+  <h2 class="section-title">Rychlá tlačítka</h2>
+  <form method="post" action="/nastaveni/tlacitka" class="card stack">
+    <p class="muted small">Čtyři počty, které ti nabídne zápis kliků (vedle tlačítka s denním cílem).</p>
+    <div class="quick-edit">
+      {% for n in quick %}
+      <input type="number" name="quick" value="{{ n }}" min="1" max="{{ max_entry }}" inputmode="numeric" required aria-label="Rychlé tlačítko {{ loop.index }}">
+      {% endfor %}
+    </div>
+    <div class="row-btns">
+      <button class="btn primary">Uložit</button>
+      <button class="btn ghost" name="reset" value="1" formnovalidate>Obnovit výchozí</button>
+    </div>
+  </form>
+</section>
+
+<section>
   <h2 class="section-title">Změna hesla</h2>
   <form method="post" action="/nastaveni/heslo" class="card stack">
     <label>Současné heslo <input type="password" name="current" autocomplete="current-password" required></label>

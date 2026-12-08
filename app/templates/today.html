@@ -73,7 +73,7 @@
       <button class="btn primary" name="add" value="custom">Přidat</button>
     </div>
     <div class="quick-row">
-      {% for n in [5, 10, 20, 25] %}
+      {% for n in quick %}
       <button class="btn quick" name="add" value="{{ n }}" formnovalidate>+{{ n }}</button>
       {% endfor %}
       <button class="btn quick goal" name="add" value="{{ ctx.goal }}" formnovalidate>+{{ ctx.goal }}</button>

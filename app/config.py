@@ -19,5 +19,7 @@ DEFAULT_GOAL = 50
 DEFAULT_CHALLENGE_NAME = "Kliková výzva"
 BACKFILL_DAYS = 3
 MAX_ENTRY = 1000
+QUICK_COUNT_SLOTS = 4  # quick-add buttons per user (the goal button comes on top)
+DEFAULT_QUICK_COUNTS = (5, 10, 20, 25)
 LATE_REMINDER_TIME = "22:00"
 REMINDER_WINDOW_MIN = 30
