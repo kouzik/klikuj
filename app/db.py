@@ -70,6 +70,10 @@ MIGRATIONS: list[str] = [
     INSERT OR IGNORE INTO goal_history(day, goal)
         SELECT '0001-01-01', CAST(value AS INTEGER) FROM settings WHERE key = 'goal';
     """,
+    # 2: per-user quick-add buttons (comma-separated; NULL = defaults)
+    """
+    ALTER TABLE users ADD COLUMN quick_counts TEXT;
+    """,
 ]
 
 

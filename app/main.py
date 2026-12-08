@@ -20,7 +20,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import auth, db, push, stats, timeutil
+from . import auth, db, push, quick_counts, stats, timeutil
 from .config import (
     ADMIN_PASSWORD,
     ADMIN_USERNAME,
@@ -410,6 +410,7 @@ def today_page(request: Request, day: str | None = None, user=Depends(current_us
         user,
         nav="today",
         ctx=ctx,
+        quick=quick_counts.load(user["quick_counts"]),
         me=me,
         members=members,
         done_count=done_count,
@@ -544,7 +545,14 @@ def my_profile(user=Depends(current_user)):
 @app.get("/nastaveni")
 def settings_page(request: Request, user=Depends(current_user), conn=Depends(get_db)):
     sub_count = conn.execute("SELECT COUNT(*) FROM push_subscriptions WHERE user_id = ?", (user["id"],)).fetchone()[0]
-    return render(request, "settings.html", user, nav="settings", sub_count=sub_count, late_time=LATE_REMINDER_TIME)
+    return render(request, "settings.html",
+        user,
+        nav="settings",
+        sub_count=sub_count,
+        late_time=LATE_REMINDER_TIME,
+        quick=quick_counts.load(user["quick_counts"]),
+        max_entry=MAX_ENTRY,
+    )
 
 
 @app.post("/nastaveni/pripominka")
@@ -564,6 +572,26 @@ def save_reminder(
     )
     conn.commit()
     return redirect("/nastaveni", request, ok="Připomínka uložena")
+
+
+@app.post("/nastaveni/tlacitka")
+def save_quick_counts(
+    request: Request,
+    quick: list[str] = Form(default=[]),
+    reset: str = Form(""),
+    user=Depends(current_user),
+    conn=Depends(get_db),
+):
+    if reset:
+        stored, msg = None, "Rychlá tlačítka obnovena na výchozí"
+    else:
+        try:
+            stored, msg = quick_counts.serialize(quick_counts.parse_form(quick)), "Rychlá tlačítka uložena"
+        except ValueError as e:
+            return redirect("/nastaveni", request, err=str(e))
+    conn.execute("UPDATE users SET quick_counts = ? WHERE id = ?", (stored, user["id"]))
+    conn.commit()
+    return redirect("/nastaveni", request, ok=msg)
 
 
 @app.post("/nastaveni/heslo")
