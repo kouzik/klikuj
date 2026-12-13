@@ -28,7 +28,7 @@
     <span class="week-name" style="--c: {{ r.color }}"><span>{{ r.name }}</span></span>
     {% for c in r.cells %}
     <span class="cell {{ c.state }}" style="--p: {{ c.pct }}; --c: {{ r.color }}" title="{{ c.title }}" aria-hidden="true">
-      {% if c.state == 'done' %}✓{% elif c.state == 'part' %}<b>{{ c.v }}</b>{% endif %}
+      {% if c.state == 'done' and not (r.me and user.show_done_count) %}✓{% elif c.state in ('done', 'part') %}<b>{{ c.v }}</b>{% endif %}
     </span>
     {% endfor %}
   </a>

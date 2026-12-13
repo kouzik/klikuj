@@ -363,7 +363,9 @@ a.week-row:hover { background: var(--bg); }
 .cell.out { background: transparent; }
 .cell.part { background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--track) 0); }
 .cell.part::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--card); }
-.cell.part b { position: relative; font-size: 0.62rem; font-weight: 650; color: var(--muted); }
+.cell b { position: relative; font-size: 0.62rem; font-weight: 650; }
+.cell.part b { color: var(--muted); }
+.cell.done b { font-weight: 700; color: var(--sage-ink); }
 
 .legend { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 14px 0 0; }
 .legend span { display: flex; align-items: center; gap: 6px; }

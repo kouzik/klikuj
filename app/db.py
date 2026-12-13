@@ -74,6 +74,10 @@ MIGRATIONS: list[str] = [
     """
     ALTER TABLE users ADD COLUMN quick_counts TEXT;
     """,
+    # 3: overview shows the push-up count on my own completed days instead of a tick (opt-in)
+    """
+    ALTER TABLE users ADD COLUMN show_done_count INTEGER NOT NULL DEFAULT 0;
+    """,
 ]
 
 

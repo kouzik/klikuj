@@ -594,6 +594,18 @@ def save_quick_counts(
     return redirect("/nastaveni", request, ok=msg)
 
 
+@app.post("/nastaveni/zobrazeni")
+def save_display(
+    request: Request,
+    show_done_count: str = Form(""),
+    user=Depends(current_user),
+    conn=Depends(get_db),
+):
+    conn.execute("UPDATE users SET show_done_count = ? WHERE id = ?", (int(bool(show_done_count)), user["id"]))
+    conn.commit()
+    return redirect("/nastaveni", request, ok="Zobrazení uloženo")
+
+
 @app.post("/nastaveni/heslo")
 def change_password(
     request: Request,
