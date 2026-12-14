@@ -13,7 +13,7 @@ from pywebpush import WebPushException, webpush
 
 from . import db, stats, timeutil
 from .config import LATE_REMINDER_TIME, REMINDER_WINDOW_MIN, VAPID_PRIVATE_KEY_PATH, VAPID_SUBJECT
-from .texts import kliky
+from .texts import reps
 
 log = logging.getLogger("klikuj.push")
 
@@ -177,9 +177,9 @@ def check_reminders() -> None:
             if u["last_reminder_day"] != today_s and _in_window(now, u["reminder_time"]):
                 _mark(conn, "last_reminder_day", u["id"], today_s)
                 if st["today"] == 0:
-                    body = f"Dneska ještě nic. Dáš {ctx.goal} {kliky(ctx.goal)}?"
+                    body = f"Dneska ještě nic. Dáš {ctx.goal} {reps(ctx.goal, u['exercise'])}?"
                 else:
-                    body = f"Máš {st['today']}/{ctx.goal}, chybí ještě {st['remaining']}."
+                    body = f"Máš {st['today']}/{ctx.goal}, chybí ještě {st['remaining']} {reps(st['remaining'], u['exercise'])}."
                 send_to_user(conn, u["id"], "Klikuj 💪", body)
             elif (
                 u["reminder_late_enabled"]
@@ -189,7 +189,7 @@ def check_reminders() -> None:
                 and _in_window(now, LATE_REMINDER_TIME)
             ):
                 _mark(conn, "last_late_reminder_day", u["id"], today_s)
-                body = f"Do půlnoci chybí ještě {st['remaining']} {kliky(st['remaining'])}."
+                body = f"Do půlnoci chybí ještě {st['remaining']} {reps(st['remaining'], u['exercise'])}."
                 send_to_user(conn, u["id"], "Ještě to stihneš ⏰", body)
     finally:
         conn.close()

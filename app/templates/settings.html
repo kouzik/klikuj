@@ -9,6 +9,22 @@
 </header>
 
 <section>
+  <h2 class="section-title">Můj cvik</h2>
+  <form method="post" action="/nastaveni/cvik" class="card stack">
+    <label class="switch-row">
+      <span>Co cvičím</span>
+      <select name="exercise">
+        {% for key, label in exercises %}
+        <option value="{{ key }}" {% if user.exercise == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <p class="muted small">Mění jen texty v aplikaci a v připomínkách. Denní cíl a přehled zůstávají společné.</p>
+    <button class="btn primary">Uložit</button>
+  </form>
+</section>
+
+<section>
   <h2 class="section-title">Notifikace na tomto zařízení</h2>
   <div class="card stack" id="push-card">
     <p id="push-status" class="muted">Zjišťuji stav…</p>
@@ -48,7 +64,7 @@
 <section>
   <h2 class="section-title">Rychlá tlačítka</h2>
   <form method="post" action="/nastaveni/tlacitka" class="card stack">
-    <p class="muted small">Čtyři počty, které ti nabídne zápis kliků (vedle tlačítka s denním cílem).</p>
+    <p class="muted small">Čtyři počty, které ti nabídne zápis {{ reps_gen(user.exercise) }} (vedle tlačítka s denním cílem).</p>
     <div class="quick-edit">
       {% for n in quick %}
       <input type="number" name="quick" value="{{ n }}" min="1" max="{{ max_entry }}" inputmode="numeric" required aria-label="Rychlé tlačítko {{ loop.index }}">
@@ -65,7 +81,7 @@
   <h2 class="section-title">Zobrazení</h2>
   <form method="post" action="/nastaveni/zobrazeni" class="card stack">
     <label class="switch-row">
-      <span>V přehledu ukázat u mých splněných dní počet kliků místo ✓</span>
+      <span>V přehledu ukázat u mých splněných dní počet {{ reps_gen(user.exercise) }} místo ✓</span>
       <input type="checkbox" name="show_done_count" class="switch" {% if user.show_done_count %}checked{% endif %}>
     </label>
     <button class="btn primary">Uložit</button>

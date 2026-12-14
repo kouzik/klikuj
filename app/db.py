@@ -78,6 +78,10 @@ MIGRATIONS: list[str] = [
     """
     ALTER TABLE users ADD COLUMN show_done_count INTEGER NOT NULL DEFAULT 0;
     """,
+    # 4: which exercise the user does ('kliky' / 'drepy') - affects only wording in the UI
+    """
+    ALTER TABLE users ADD COLUMN exercise TEXT NOT NULL DEFAULT 'kliky';
+    """,
 ]
 
 

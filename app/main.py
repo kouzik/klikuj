@@ -32,7 +32,7 @@ from .config import (
     MAX_ENTRY,
     SESSION_DAYS,
 )
-from .texts import kliky
+from .texts import EXERCISES, exercise_label, normalize_exercise, reps, reps_acc, reps_gen
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("klikuj")
@@ -95,7 +95,9 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
 templates.env.globals["fmt_date"] = timeutil.fmt_date
-templates.env.filters["kliky"] = kliky
+templates.env.globals["reps"] = reps
+templates.env.globals["reps_gen"] = reps_gen
+templates.env.globals["reps_acc"] = reps_acc
 
 
 def _is_json_path(path: str) -> bool:
@@ -456,7 +458,7 @@ def add_entry(
     try:
         count = int(raw)
     except ValueError:
-        return redirect("/", request, day=back, err="Zadej počet kliků.")
+        return redirect("/", request, day=back, err=f"Zadej počet {reps_gen(user['exercise'])}.")
     if not 1 <= count <= MAX_ENTRY:
         return redirect("/", request, day=back, err=f"Počet musí být mezi 1 a {MAX_ENTRY}.")
     if not ctx.started:
@@ -552,6 +554,7 @@ def settings_page(request: Request, user=Depends(current_user), conn=Depends(get
         late_time=LATE_REMINDER_TIME,
         quick=quick_counts.load(user["quick_counts"]),
         max_entry=MAX_ENTRY,
+        exercises=[(k, v[0]) for k, v in EXERCISES.items()],
     )
 
 
@@ -604,6 +607,20 @@ def save_display(
     conn.execute("UPDATE users SET show_done_count = ? WHERE id = ?", (int(bool(show_done_count)), user["id"]))
     conn.commit()
     return redirect("/nastaveni", request, ok="Zobrazení uloženo")
+
+
+@app.post("/nastaveni/cvik")
+def save_exercise(
+    request: Request,
+    exercise: str = Form(""),
+    user=Depends(current_user),
+    conn=Depends(get_db),
+):
+    if exercise not in EXERCISES:
+        return redirect("/nastaveni", request, err="Neznámý cvik.")
+    conn.execute("UPDATE users SET exercise = ? WHERE id = ?", (exercise, user["id"]))
+    conn.commit()
+    return redirect("/nastaveni", request, ok=f"Tvůj cvik: {exercise_label(exercise)}")
 
 
 @app.post("/nastaveni/heslo")

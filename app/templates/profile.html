@@ -13,7 +13,7 @@
 <div class="tiles">
   <div class="tile"><strong>{{ st.today }}</strong><span>dnes</span></div>
   <div class="tile"><strong>{{ st.done_days }}<small class="muted"> / {{ st.counted }}</small></strong><span>splněných dní</span></div>
-  <div class="tile"><strong>{{ st.total }}</strong><span>kliků celkem</span></div>
+  <div class="tile"><strong>{{ st.total }}</strong><span>{{ reps_gen(target.exercise) }} celkem</span></div>
 </div>
 
 <section>
@@ -47,7 +47,7 @@
     </div>
     <div class="chart-body">
       <div class="chart-wrap"><div class="chart-plot" data-chart>
-        <svg viewBox="0 0 {{ chart.W }} {{ chart.H }}" class="chart" preserveAspectRatio="none" role="img" aria-label="Graf denních kliků">
+        <svg viewBox="0 0 {{ chart.W }} {{ chart.H }}" class="chart" preserveAspectRatio="none" role="img" aria-label="Graf denních {{ reps_gen(target.exercise) }}">
           {% for b in chart.bars %}
           <rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2" class="{% if b.done %}done{% endif %}" data-label="{{ b.label }}" data-v="{{ b.v }}" data-goal="{{ b.goal }}"></rect>
           {% endfor %}
