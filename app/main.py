@@ -467,8 +467,8 @@ def add_entry(
         return redirect("/", request, err=f"Zapsat jde jen dnešek a {BACKFILL_DAYS} dny zpět.")
 
     conn.execute(
-        "INSERT INTO entries(user_id, day, count, created_at) VALUES (?, ?, ?, ?)",
-        (user["id"], d.isoformat(), count, timeutil.utcnow_iso()),
+        "INSERT INTO entries(user_id, day, count, created_at, exercise) VALUES (?, ?, ?, ?, ?)",
+        (user["id"], d.isoformat(), count, timeutil.utcnow_iso(), normalize_exercise(user["exercise"])),
     )
     conn.commit()
     label = "" if d == ctx.today else f" ({timeutil.day_label(d, ctx.today)})"
@@ -530,6 +530,7 @@ def profile(request: Request, username: str, user=Depends(current_user), conn=De
         target=target,
         color=stats.color_for(target["id"]),
         st=stats.user_stats(totals, ctx),
+        by_exercise=stats.exercise_totals(conn, ctx, target["id"]),
         heat=stats.heatmap(totals, ctx),
         chart=stats.chart(totals, ctx),
         is_me=target["id"] == user["id"],

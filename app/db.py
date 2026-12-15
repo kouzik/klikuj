@@ -78,9 +78,14 @@ MIGRATIONS: list[str] = [
     """
     ALTER TABLE users ADD COLUMN show_done_count INTEGER NOT NULL DEFAULT 0;
     """,
-    # 4: which exercise the user does ('kliky' / 'drepy') - affects only wording in the UI
+    # 4: which exercise the user does now ('kliky' / 'drepy'); new entries are logged with it
     """
     ALTER TABLE users ADD COLUMN exercise TEXT NOT NULL DEFAULT 'kliky';
+    """,
+    # 5: each entry remembers the exercise it was logged as, so switching exercise doesn't rewrite history
+    """
+    ALTER TABLE entries ADD COLUMN exercise TEXT NOT NULL DEFAULT 'kliky';
+    UPDATE entries SET exercise = (SELECT u.exercise FROM users u WHERE u.id = entries.user_id);
     """,
 ]
 
