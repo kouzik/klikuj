@@ -65,6 +65,16 @@ def daily_totals(conn, ctx: Ctx, user_id: int | None = None) -> dict[int, dict[d
     return out
 
 
+def exercise_totals(conn, ctx: Ctx, user_id: int) -> dict[str, int]:
+    """Total reps per exercise over the challenge, largest first (same day range as daily_totals)."""
+    rows = conn.execute(
+        "SELECT exercise, SUM(count) AS total FROM entries WHERE user_id = ? AND day >= ? AND day <= ? "
+        "GROUP BY exercise ORDER BY total DESC",
+        (user_id, ctx.start.isoformat(), ctx.today.isoformat()),
+    )
+    return {r["exercise"]: r["total"] for r in rows}
+
+
 def pct(value: int, goal: int) -> int:
     return min(100, round(value * 100 / goal)) if goal else 100
 
